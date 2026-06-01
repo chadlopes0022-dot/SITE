@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INEP - Instituto Nacional de Emprego | Moçambique</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+        
+        :root {
+            --primary: #064e3b;
+            --accent: #10b981;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        .moz-strip {
+            height: 5px;
+            background: linear-gradient(to right, #009739 25%, #FFD100 25%, #FFD100 50%, #000000 50%, #000000 75%, #EF3340 75%);
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+        }
+
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .job-card {
+            @apply bg-white border border-slate-200 rounded-2xl p-6 transition-all hover:shadow-xl hover:border-emerald-500 hover:-translate-y-1 flex flex-col h-full;
+        }
+
+        .quiz-container {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        /* Bolhas táteis brancas por fora e por dentro com letras pretas de alto contraste */
+        .quiz-option-bubble {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            @apply w-full text-left p-6 rounded-full border-2 border-emerald-500/20 hover:border-emerald-500 hover:bg-emerald-50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 group flex items-center justify-between relative overflow-hidden cursor-pointer shadow-lg;
+        }
+
+        /* Efeito ao selecionar a bolha branca */
+        .quiz-option-bubble.selected {
+            background-color: #ecfdf5 !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.35);
+        }
+
+        @keyframes pulse-border {
+            0% { border-color: rgba(16, 185, 129, 0.2); }
+            50% { border-color: rgba(16, 185, 129, 1); }
+            100% { border-color: rgba(16, 185, 129, 0.2); }
+        }
+
+        .mandatory-ring {
+            animation: pulse-border 2s infinite;
+        }
+
+        .form-disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .form-disabled input, .form-disabled button, .form-disabled select {
+            pointer-events: none;
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7' /%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1.25rem center;
+            background-size: 1.5em;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="moz-strip"></div>
+    
+    <!-- Navegação -->
+    <nav class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 overflow-hidden flex items-center justify-center">
+                    <img src="https://i.postimg.cc/503nCv1y/Whats-App-Image-2026-05-03-at-18-27-53-removebg-preview.png" alt="INEP Logo" class="w-full h-full object-contain">
+                </div>
+                <div>
+                    <h1 class="font-heading font-extrabold text-xl text-slate-900 leading-tight">INEP</h1>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Portal do Emprego</p>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
+                <a href="#vagas" class="hover:text-emerald-700">Explorar Vagas</a>
+                <a href="#quiz-section" class="hover:text-emerald-700">Teste de Perfil</a>
+                <button onclick="checkQuizRequirement()" class="bg-emerald-700 text-white px-5 py-2.5 rounded-xl hover:bg-emerald-800 transition-all">
+                    Registar Currículo
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-gradient text-white py-20 overflow-hidden relative">
+        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center relative z-10">
+            <div>
+                <div class="inline-block px-4 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/20 text-emerald-300 text-[10px] font-bold uppercase tracking-widest mb-6">
+                    Ministério do Trabalho e Segurança Social
+                </div>
+                <h2 class="font-heading text-5xl lg:text-6xl font-extrabold mb-6 leading-tight">
+                    O seu futuro profissional <span class="text-emerald-400">começa aqui.</span>
+                </h2>
+                <p class="text-lg text-emerald-100/70 mb-10 max-w-lg leading-relaxed">
+                    Acesso exclusivo às maiores empresas de Moçambique. O seu perfil precisa de ser validado pelo nosso sistema de inteligência antes da candidatura.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="document.getElementById('quiz-section').scrollIntoView()" class="bg-white text-emerald-900 px-8 py-4 rounded-2xl font-bold hover:bg-emerald-50 transition-all flex items-center gap-2 shadow-lg">
+                        FAZER TESTE OBRIGATÓRIO AGORA <i data-lucide="play-circle"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="vagas" class="py-24 max-w-7xl mx-auto px-6">
+        <div class="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 gap-6">
+            <div>
+                <h3 class="font-heading text-3xl font-extrabold text-slate-900 mb-2">Vagas Disponíveis Urgentes</h3>
+                <p class="text-slate-500 font-medium italic">Nota: Candidaturas bloqueadas. Conclua o teste abaixo para visualizar as empresas contratantes.</p>
+            </div>
+            <div class="flex items-center gap-3 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-100">
+                <span class="w-3 h-3 bg-emerald-500 rounded-full animate-ping"></span>
+                <span class="text-emerald-700 font-bold text-sm">184 Novas Oportunidades Hoje</span>
+            </div>
+        </div>
+
+        <div id="job-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
+            <!-- As vagas são geradas via JavaScript para consistência -->
+        </div>
+    </section>
+
+    <section id="quiz-section" class="py-24 quiz-container text-white scroll-mt-20">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <div class="inline-block px-4 py-1 rounded-full bg-red-600 text-white text-[10px] font-black uppercase mb-4 tracking-[0.2em] animate-bounce shadow-lg shadow-red-500/20">
+                    ⚠️ ETAPA OBRIGATÓRIA
+                </div>
+                <h3 class="font-heading text-4xl font-extrabold mb-4">Diagnóstico Profissional</h3>
+                <p class="text-slate-400 max-w-xl mx-auto italic">O INEP exige a conclusão deste diagnóstico para filtrar candidatos de elite. <span class="text-emerald-400 font-bold">Responda a todas as 9 perguntas.</span></p>
+            </div>
+            
+            <div id="quiz-box" class="bg-white/5 backdrop-blur-xl border-2 border-emerald-500/30 rounded-[3rem] p-8 md:p-16 shadow-2xl relative overflow-hidden mandatory-ring">
+                <div class="absolute top-0 left-0 h-2 bg-white/10 w-full">
+                    <div id="quiz-progress-bar" class="h-full bg-emerald-500 transition-all duration-500 shadow-[0_0_15px_rgba(16,185,129,0.7)]" style="width: 0%"></div>
+                </div>
+
+                <div id="quiz-content">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
+                        <span id="quiz-counter" class="text-emerald-500 font-black text-xs uppercase tracking-widest bg-emerald-500/10 px-4 py-1 rounded-full">Pergunta 1 de 9</span>
+                        <div class="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full border border-white/10">
+                            <i data-lucide="hand-metal" class="w-4 h-4 text-emerald-400 animate-bounce"></i>
+                            <span class="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Selecione uma das Bolhas táteis abaixo</span>
+                        </div>
+                    </div>
+                    
+                    <h4 id="quiz-question" class="text-2xl md:text-3xl font-bold mb-10 leading-tight">...</h4>
+                    
+                    <div id="quiz-options" class="grid gap-4">
+                        <!-- Opções via JS -->
+                    </div>
+                </div>
+
+                <div id="quiz-result" class="hidden text-center py-6">
+                    <div class="w-24 h-24 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-8 shadow-2xl shadow-emerald-500/40">
+                        <i data-lucide="check-check" class="w-12 h-12 text-white"></i>
+                    </div>
+                    <h4 class="text-4xl font-black mb-4">Teste Concluído!</h4>
+                    <p class="text-slate-300 mb-10 text-lg leading-relaxed">
+                        Excelente! O seu perfil foi processado. O formulário de candidatura oficial está agora <strong class="text-emerald-400 uppercase">disponível</strong> abaixo.
+                    </p>
+                    <button onclick="unlockForm()" class="group bg-emerald-500 text-white px-12 py-5 rounded-2xl font-black text-lg hover:bg-emerald-400 transition-all flex items-center gap-3 mx-auto shadow-xl shadow-emerald-500/20">
+                        IR PARA O FORMULÁRIO <i data-lucide="arrow-down" class="animate-bounce"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="form-inscricao" class="py-24 bg-slate-100 relative scroll-mt-20">
+        <div id="form-container-main" class="max-w-3xl mx-auto px-6 form-disabled">
+            <div class="bg-white rounded-[2.5rem] shadow-2xl border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-10 py-10 border-b border-slate-100 text-center">
+                    <div class="inline-block mb-4 px-3 py-1 bg-emerald-100 text-emerald-700 text-[10px] font-black rounded-full uppercase tracking-widest">Registo de Candidato</div>
+                    <h3 class="font-heading text-3xl font-extrabold text-slate-900 mb-2">Formulário de Registo</h3>
+                    <p class="text-slate-500 font-medium italic">Selecione a vaga desejada e os seus dados de contacto.</p>
+                </div>
+                <div class="p-10 md:p-16">
+                    <!-- Step 1: Vaga e Província -->
+                    <div id="step-1" class="step-content active">
+                        <div class="space-y-8">
+                            <div>
+                                <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">Selecione a Vaga Desejada</label>
+                                <select id="select-vaga" class="w-full p-5 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-emerald-500 outline-none font-semibold text-lg">
+                                    <option value="" disabled selected>Escolha uma vaga da lista...</option>
+                                    <!-- Preenchido via JS -->
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">Sua Província de Residência</label>
+                                <select id="select-provincia" class="w-full p-5 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-emerald-500 outline-none font-semibold text-lg">
+                                    <option value="" disabled selected>Selecione a Província...</option>
+                                    <option value="Maputo Cidade">Maputo Cidade</option>
+                                    <option value="Maputo Província">Maputo Província</option>
+                                    <option value="Gaza">Gaza</option>
+                                    <option value="Inhambane">Inhambane</option>
+                                    <option value="Sofala">Sofala</option>
+                                    <option value="Manica">Manica</option>
+                                    <option value="Tete">Tete</option>
+                                    <option value="Zambézia">Zambézia</option>
+                                    <option value="Nampula">Nampula</option>
+                                    <option value="Niassa">Niassa</option>
+                                    <option value="Cabo Delgado">Cabo Delgado</option>
+                                </select>
+                            </div>
+                            <button onclick="goToStep(2)" class="w-full bg-emerald-700 text-white py-5 rounded-2xl font-black text-lg hover:bg-emerald-800 transition-all flex items-center justify-center gap-3">
+                                PRÓXIMO PASSO <i data-lucide="chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Dados Pessoais -->
+                    <div id="step-2" class="step-content">
+                        <div class="space-y-8">
+                            <div>
+                                <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">Nome Completo</label>
+                                <input id="input-nome" type="text" placeholder="Como aparece no BI" class="w-full p-5 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-emerald-500 outline-none font-semibold text-lg">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">Contacto Telemóvel</label>
+                                <input id="input-tel" type="tel" placeholder="8X XXX XXXX" class="w-full p-5 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-emerald-500 outline-none font-black text-2xl tracking-widest">
+                            </div>
+                            <div class="flex gap-4">
+                                <button onclick="goToStep(1)" class="w-1/3 bg-slate-200 text-slate-700 py-5 rounded-2xl font-black text-lg hover:bg-slate-300 transition-all">
+                                    VOLTAR
+                                </button>
+                                <button onclick="finishInscricao()" class="flex-1 bg-emerald-700 text-white py-5 rounded-2xl font-black text-lg hover:bg-emerald-800 transition-all shadow-lg shadow-emerald-900/20">
+                                    FINALIZAR CANDIDATURA
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="step-success" class="step-content">
+                        <div class="text-center py-4">
+                            <div class="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-8 animate-pulse"><i data-lucide="award" class="w-12 h-12"></i></div>
+                            <h3 class="text-3xl font-black mb-4">Candidatura Concluída!</h3>
+                            <p class="text-slate-500 mb-10 text-lg">O seu perfil para a vaga de <strong id="resumo-vaga" class="text-emerald-700">...</strong> foi guardado.</p>
+                            <!-- Redirecionamento configurado para https://vagasmz02.netlify.app/ -->
+                            <button onclick="window.location.href='https://vagasmz02.netlify.app/'" class="w-full bg-slate-950 text-white py-6 rounded-2xl font-black text-xl flex items-center justify-center gap-4 hover:bg-slate-900 transition-all">
+                                <i data-lucide="external-link"></i> VALIDAR DOCUMENTOS AGORA
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-white py-12">
+        <div class="max-w-7xl mx-auto px-6 text-center text-slate-500 text-sm">
+            <div class="flex items-center justify-center gap-4 mb-6">
+                 <div class="h-px bg-slate-800 flex-1"></div>
+                 <img src="https://i.postimg.cc/503nCv1y/Whats-App-Image-2026-05-03-at-18-27-53-removebg-preview.png" class="w-8 h-8 opacity-50" alt="Logo Footer">
+                 <div class="h-px bg-slate-800 flex-1"></div>
+            </div>
+            <p>© 2026 INEP - Instituto Nacional de Emprego. Ministério do Trabalho e Segurança Social de Moçambique.</p>
+        </div>
+    </footer>
+
+    <script>
+        const jobs = [
+            { id: 1, title: "Assistente Administrativo", loc: "Maputo Cidade", type: "Full-Time", color: "slate" },
+            { id: 2, title: "Supervisor de Logística", loc: "Beira, Sofala", type: "Urgente", color: "red" },
+            { id: 3, title: "Analista de TI Júnior", loc: "Remoto / Maputo", type: "Digital", color: "emerald" },
+            { id: 4, title: "Engenheiro Civil Sénior", loc: "Pemba, Cabo Delgado", type: "Engenharia", color: "blue" },
+            { id: 5, title: "Enfermeiro de Saúde Ocupacional", loc: "Moatize, Tete", type: "Saúde", color: "amber" },
+            { id: 6, title: "Gestor de Contas Corporate", loc: "Nampula", type: "Comercial", color: "indigo" },
+            { id: 7, title: "Oficial de HSE (Segurança)", loc: "Inhambane", type: "Segurança", color: "purple" },
+            { id: 8, title: "Contabilista Certificado", loc: "Matola, Maputo", type: "Finanças", color: "emerald" },
+            { id: 9, title: "Técnico de Recrutamento", loc: "Quelimane, Zambézia", type: "RH", color: "slate" },
+            { id: 10, title: "Gestor de Vendas Corporativas", loc: "Chimoio, Manica", type: "Comercial", color: "amber" },
+            { id: 11, title: "Despachante Aduaneiro", loc: "Ressano Garcia, Maputo", type: "Logística", color: "blue" },
+            { id: 12, title: "Gerente de Loja Júnior", loc: "Quelimane, Zambézia", type: "Retalho", color: "purple" }
+        ];
+
+        let quizFinalizado = false;
+
+        function renderJobs() {
+            const container = document.getElementById('job-container');
+            const selectVaga = document.getElementById('select-vaga');
+            
+            container.innerHTML = '';
+            jobs.forEach(job => {
+                // Card UI
+                const card = document.createElement('div');
+                card.className = "job-card opacity-50 grayscale";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center border border-slate-200 text-slate-400 lock-icon">
+                            <i data-lucide="lock"></i>
+                        </div>
+                        <span class="bg-${job.color}-50 text-${job.color}-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase">${job.type}</span>
+                    </div>
+                    <h4 class="font-bold text-lg text-slate-400 job-title mb-1">${job.title}</h4>
+                    <p class="text-slate-400 text-sm mb-4">${job.loc}</p>
+                    <div class="mt-auto pt-4 border-t border-slate-100">
+                        <button onclick="scrollToQuiz()" class="job-btn w-full py-3 bg-slate-100 text-slate-400 font-bold text-xs rounded-xl hover:bg-slate-200 transition-all">Desbloquear Vaga</button>
+                    </div>
+                `;
+                container.appendChild(card);
+
+                // Select Option
+                const opt = document.createElement('option');
+                opt.value = job.title;
+                opt.innerText = job.title;
+                selectVaga.appendChild(opt);
+            });
+            lucide.createIcons();
+        }
+
+        window.onload = renderJobs;
+
+        function scrollToQuiz() {
+            document.getElementById('quiz-section').scrollIntoView();
+            const box = document.getElementById('quiz-box');
+            box.classList.add('ring-8', 'ring-emerald-500/50');
+            setTimeout(() => box.classList.remove('ring-8', 'ring-emerald-500/50'), 2000);
+        }
+
+        function checkQuizRequirement() {
+            if(!quizFinalizado) {
+                scrollToQuiz();
+            } else {
+                document.getElementById('form-inscricao').scrollIntoView();
+            }
+        }
+
+        function unlockForm() {
+            quizFinalizado = true;
+            document.getElementById('form-container-main').classList.remove('form-disabled');
+            
+            // Atualizar cards de vagas
+            document.querySelectorAll('.job-card').forEach(card => {
+                card.classList.remove('opacity-50', 'grayscale');
+                card.querySelector('.lock-icon').innerHTML = '<i data-lucide="briefcase" class="text-emerald-600"></i>';
+                card.querySelector('.job-title').classList.remove('text-slate-400');
+                card.querySelector('.job-title').classList.add('text-slate-900');
+                
+                const btn = card.querySelector('.job-btn');
+                btn.innerText = "Candidatar-se Agora";
+                btn.className = "job-btn w-full py-3 bg-emerald-600 text-white font-bold text-xs rounded-xl hover:bg-emerald-700 transition-all";
+                btn.onclick = () => {
+                    const title = card.querySelector('.job-title').innerText;
+                    document.getElementById('select-vaga').value = title;
+                    document.getElementById('form-inscricao').scrollIntoView();
+                };
+            });
+            
+            lucide.createIcons();
+            document.getElementById('form-inscricao').scrollIntoView();
+        }
+
+        const quizPerguntas = [
+            { q: "Qual o seu nível de ambição profissional atual?", a: ["Quero liderar grandes equipas", "Procuro estabilidade financeira", "Quero aprender com os melhores", "Estou satisfeito onde estou"] },
+            { q: "Como reage perante um desafio técnico complexo?", a: ["Procuro soluções de forma autónoma", "Peço ajuda imediatamente", "Analiso riscos antes de agir", "Sinto-me desmotivado"] },
+            { q: "O seu Inglês permite-lhe trabalhar num ambiente internacional?", a: ["Sim, perfeitamente", "Consigo comunicar o básico", "Apenas leitura técnica", "Não falo Inglês"] },
+            { q: "Qual a sua disponibilidade para viajar ou mudar de província?", a: ["Total disponibilidade", "Depende do pacote salarial", "Apenas viagens curtas", "Nenhuma disponibilidade"] },
+            { q: "Como gere o seu tempo em projetos com prazos apertados?", a: ["Uso ferramentas de produtividade", "Foco apenas na entrega final", "Trabalho horas extras", "Tenho dificuldade em gerir"] },
+            { q: "Qual destas competências domina melhor?", a: ["Tecnologia e Digital", "Gestão e Liderança", "Vendas e Negociação", "Operações Manuais"] },
+            { q: "Já trabalhou em alguma empresa multinacional anteriormente?", a: ["Sim, mais de 2 anos", "Sim, menos de 1 ano", "Não, mas pretendo", "Nunca tive interesse"] },
+            { q: "Qual a sua pretensão salarial aproximada para o próximo cargo?", a: ["Acima de 50.000 MT", "Entre 25.000 e 50.000 MT", "Até 25.000 MT", "Negociável"] },
+            { q: "Se for selecionado hoje, quando pode começar?", a: ["Imediatamente", "Em 15 dias", "Daqui a 1 mês", "Indefinido"] }
+        ];
+
+        let atualQ = 0;
+
+        function carregarPergunta() {
+            const data = quizPerguntas[atualQ];
+            const progresso = (atualQ / quizPerguntas.length) * 100;
+            
+            document.getElementById('quiz-progress-bar').style.width = progresso + '%';
+            document.getElementById('quiz-counter').innerText = `Pergunta ${atualQ + 1} de ${quizPerguntas.length}`;
+            document.getElementById('quiz-question').innerText = data.q;
+            
+            const optionsDiv = document.getElementById('quiz-options');
+            optionsDiv.innerHTML = '';
+            
+            data.a.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "quiz-option-bubble";
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="font-extrabold text-slate-900 text-lg md:text-xl pl-1 tracking-tight">${opt}</span>
+                    </div>
+                    <div class="bubble-select-tag flex items-center gap-2 bg-emerald-50 border border-emerald-500/25 text-emerald-700 text-xs font-black px-5 py-2.5 rounded-full uppercase tracking-wider transition-all duration-300 group-hover:bg-emerald-600 group-hover:text-white group-hover:scale-105 group-hover:border-transparent shrink-0">
+                        <span>Escolher</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-emerald-600 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
+                    </div>
+                `;
+                btn.onclick = () => {
+                    btn.classList.add('selected');
+                    const allBtns = optionsDiv.querySelectorAll('button');
+                    allBtns.forEach(b => b.style.pointerEvents = 'none');
+                    setTimeout(() => {
+                        atualQ++;
+                        if(atualQ < quizPerguntas.length) { carregarPergunta(); }
+                        else { finalizarQuiz(); }
+                    }, 350);
+                };
+                optionsDiv.appendChild(btn);
+            });
+            lucide.createIcons();
+        }
+
+        function finalizarQuiz() {
+            document.getElementById('quiz-progress-bar').style.width = '100%';
+            document.getElementById('quiz-content').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            lucide.createIcons();
+        }
+        carregarPergunta();
+
+        function goToStep(s) {
+            if(!quizFinalizado) {
+                scrollToQuiz();
+                return;
+            }
+
+            const vaga = document.getElementById('select-vaga').value;
+            const prov = document.getElementById('select-provincia').value;
+
+            if(s === 2 && (!vaga || !prov)) {
+                if(!vaga) document.getElementById('select-vaga').classList.add('border-red-500');
+                if(!prov) document.getElementById('select-provincia').classList.add('border-red-500');
+                return;
+            }
+
+            document.querySelectorAll('.step-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('step-'+s).classList.add('active');
+            
+            // Limpar erros ao navegar
+            document.querySelectorAll('select, input').forEach(el => el.classList.remove('border-red-500'));
+            lucide.createIcons();
+        }
+
+        function finishInscricao() {
+            if(!quizFinalizado) {
+                scrollToQuiz();
+                return;
+            }
+
+            const nome = document.getElementById('input-nome').value;
+            const tel = document.getElementById('input-tel').value;
+
+            if(!nome || nome.length < 3 || !tel || tel.length < 9) {
+                if(!nome || nome.length < 3) document.getElementById('input-nome').classList.add('border-red-500');
+                if(!tel || tel.length < 9) document.getElementById('input-tel').classList.add('border-red-500');
+                return;
+            }
+
+            document.getElementById('resumo-vaga').innerText = document.getElementById('select-vaga').value;
+            document.querySelectorAll('.step-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('step-success').classList.add('active');
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
